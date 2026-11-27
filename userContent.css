@@ -1,15 +1,62 @@
 /*
   =================================================================
-    Macshadey Theme (mts) — content documents
+    Macshadey Theme (mts) for Thunderbird: content documents
+  -----------------------------------------------------------------
+    Thunderbird loads some of its own UI in content browsers, and
+    userChrome.css never reaches those. This file covers them:
+
+      about:addressbook        Address Book tab
+      about:preferences        Settings tab
+      about:accountsettings    Account Settings tab (and its am-* pages)
+      about:addons             Add-ons and Themes tab
+      multimessageview.xhtml   Summary shown when several messages
+                               are selected
+
+    plus the padding inside message bodies and the hover-to-reveal
+    scrollbars used everywhere.
+
+    The palette tokens are repeated from userChrome.css on purpose:
+    content documents cannot see variables defined in chrome
+    documents. Keep the two blocks in sync.
   =================================================================
 */
 
 :root {
-  --mts-scrollbar-color: light-dark(rgb(128 128 128 / 0.5), rgb(180 190 205 / 0.4));
-  --mts-page-background-color: light-dark(rgb(255 255 255), rgb(34 40 50));
+  --mts-base-background-color:          light-dark(rgb(186 198 214), rgb(22 28 38));
+  --mts-region-background-color:        light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.05));
+  --mts-popup-background-color:         light-dark(rgb(205 214 226 / 0.92), rgb(30 37 49 / 0.92));
+  --mts-card-background-color:          light-dark(rgb(255 255 255 / 1),   rgb(255 255 255 / 0.07));
+  --mts-item-hover-background-color:    light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.08));
+  --mts-item-selected-background-color: light-dark(rgb(255 255 255 / 1),   rgb(255 255 255 / 0.15));
+  --mts-input-background-color:         light-dark(rgb(0 0 0 / 0.1),       rgb(0 0 0 / 0.3));
+  --mts-input-focus-color:              light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.1));
+  --mts-button-background-color:        light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1));
+  --mts-button-hover-background-color:  light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.16));
+  --mts-button-active-background-color: light-dark(rgb(255 255 255 / 1),   rgb(255 255 255 / 0.22));
+  --mts-border-color:                   light-dark(rgb(0 0 0 / 0.08),      rgb(255 255 255 / 0.08));
+  --mts-scrollbar-color:                light-dark(rgb(128 128 128 / 0.5), rgb(180 190 205 / 0.4));
+  --mts-accent-color:                   rgb(216 108 0);
+  --mts-accent-contrast-color:          rgb(255 255 255);
+  --mts-hover-outline:                  1px solid var(--mts-accent-color);
+  --mts-read-text-color:                light-dark(rgb(45 55 72 / 0.8),    rgb(190 200 215 / 0.75));
+  --mts-muted-text-color:               light-dark(rgb(45 55 72 / 0.6),    rgb(190 200 215 / 0.55));
+
+  --mts-button-radius: 1rem;
+  --mts-input-radius: 1rem;
+  --mts-item-radius: 1rem;
+  --mts-pill-radius: 1000px;
+  --mts-message-body-margin: 1rem;
+  --mts-message-body-radius: 1rem;
+  --mts-region-gutter: 1.5rem;
+  --mts-region-radius: 1.5rem;
+  --mts-region-spacing: 0.5rem;
+  --mts-transition: 0.2s ease;
 }
 
-/* Message bodies: breathing room inside the rounded frame */
+/* =================================================================
+   Message bodies: breathing room inside the rounded frame
+   ================================================================= */
+
 @-moz-document
   url-prefix("mailbox://"),
   url-prefix("imap://"),
@@ -23,43 +70,730 @@
   }
 }
 
-/* In-app pages: pull onto the palette */
+/* =================================================================
+   Shared token overrides for every in-app page
+   -----------------------------------------------------------------
+   These pages ship with the same design tokens as the main window
+   (layout.css, variables.css, tree-listbox.css) plus the toolkit
+   in-content tokens. Pointing both sets at the palette does most
+   of the work; the per-page blocks below only handle leftovers.
+   ================================================================= */
+
 @-moz-document
+  url-prefix("about:addressbook"),
   url-prefix("about:preferences"),
+  url-prefix("about:accountsettings"),
   url-prefix("about:addons"),
   url-prefix("about:support"),
-  url-prefix("about:config") {
+  url-prefix("about:config"),
+  url-prefix("about:profiles"),
+  url-prefix("about:downloads"),
+  url-prefix("chrome://messenger/content/am-"),
+  url-prefix("chrome://messenger/content/multimessageview.xhtml") {
 
   :root {
-    --in-content-page-background: var(--mts-page-background-color) !important;
+    /* Thunderbird layout tokens */
+    --layout-background-0: var(--mts-base-background-color) !important;
+    --layout-background-1: var(--mts-base-background-color) !important;
+    --layout-background-2: var(--mts-region-background-color) !important;
+    --layout-background-3: var(--mts-item-hover-background-color) !important;
+    --layout-background-4: var(--mts-item-selected-background-color) !important;
+    --layout-border-0: var(--mts-border-color) !important;
+    --layout-border-1: var(--mts-border-color) !important;
+    --layout-border-2: var(--mts-border-color) !important;
+    --color-surface-base: var(--mts-base-background-color) !important;
+    --color-surface-lower: var(--mts-base-background-color) !important;
+    --color-surface-subtle: var(--mts-region-background-color) !important;
+    --color-surface-raised: var(--mts-card-background-color) !important;
+    --color-surface-deep: var(--mts-item-hover-background-color) !important;
+    --color-surface-border: var(--mts-border-color) !important;
+    --color-surface-border-intense: var(--mts-border-color) !important;
+    --sidebar-background-color: transparent !important;
+    --sidebar-background: transparent !important;
+    --sidebar-border-color: transparent !important;
+    --sidebar-border: transparent !important;
+    --toolbar-background-color: transparent !important;
+    --selected-item-color: var(--mts-accent-color) !important;
+    --selected-item-text-color: var(--mts-accent-contrast-color) !important;
+    --focus-outline-color: var(--mts-accent-color) !important;
+    --focus-outline: 2px solid var(--mts-accent-color) !important;
+
+    /* Trees and lists */
+    --tree-view-bg: transparent !important;
+    --tree-pane-background: transparent !important;
+    --tree-card-background: transparent !important;
+    --tree-card-border: transparent !important;
+    --tree-card-background-current: var(--mts-item-hover-background-color) !important;
+    --tree-card-background-selected: var(--mts-item-selected-background-color) !important;
+    --tree-card-background-selected-current: var(--mts-item-selected-background-color) !important;
+    --tree-card-background-current-unfocused: var(--mts-item-hover-background-color) !important;
+    --tree-card-background-selected-unfocused: var(--mts-item-selected-background-color) !important;
+    --tree-card-background-selected-current-unfocused: var(--mts-item-selected-background-color) !important;
+    --tree-card-background-selected-current-unfocused-hover: var(--mts-item-selected-background-color) !important;
+    --tree-view-header-hover-bg: var(--mts-item-hover-background-color) !important;
+    --tree-view-header-hover-active-bg: var(--mts-item-selected-background-color) !important;
+    --listbox-border-radius: var(--mts-item-radius) !important;
+    --listbox-hover: var(--mts-item-hover-background-color) !important;
+    --listbox-selected-bg: var(--mts-item-selected-background-color) !important;
+    --listbox-focused-selected-bg: var(--mts-item-selected-background-color) !important;
+    --listbox-selected-color: inherit !important;
+    --listbox-focused-selected-color: inherit !important;
+    --list-container-background-hover: var(--mts-item-hover-background-color) !important;
+    --list-container-background-selected: var(--mts-item-selected-background-color) !important;
+    --list-container-background-selected-current: var(--mts-item-selected-background-color) !important;
+    --list-container-background-selected-focused: var(--mts-item-selected-background-color) !important;
+    --list-container-background-selected-current-focused: var(--mts-item-selected-background-color) !important;
+    --list-container-border: transparent !important;
+    --list-container-border-hover: var(--mts-accent-color) !important;
+    --list-container-border-selected: transparent !important;
+    --list-container-border-selected-current: transparent !important;
+    --list-container-border-selected-focused: transparent !important;
+    --list-container-border-selected-current-focused: var(--mts-accent-color) !important;
+
+    /* Buttons and fields (Thunderbird names). In-app pages sit on
+       light boxes, so buttons use the solid item colour to stay
+       visible; hover is the accent ring, not a darker fill. */
+    --button-border-radius: var(--mts-button-radius) !important;
+    --button-border-color: transparent !important;
+    --button-background-color: var(--mts-item-selected-background-color) !important;
+    --button-hover-background-color: var(--mts-item-selected-background-color) !important;
+    --button-active-background-color: var(--mts-button-active-background-color) !important;
+    --button-background-color-hover: var(--mts-item-selected-background-color) !important;
+    --button-background-color-active: var(--mts-button-active-background-color) !important;
+    --button-pressed-shadow: none !important;
+    --button-primary-background-color: var(--mts-accent-color) !important;
+    --button-primary-hover-background-color: color-mix(in srgb, var(--mts-accent-color) 85%, white) !important;
+    --button-primary-active-background-color: color-mix(in srgb, var(--mts-accent-color) 80%, black) !important;
+    --button-primary-border-color: transparent !important;
+    --button-primary-text-color: var(--mts-accent-contrast-color) !important;
+    --button-primary-shadow: none !important;
+    --button-primary-hover-shadow: none !important;
+    --toolbar-field-background-color: var(--mts-input-background-color) !important;
+    --toolbar-field-background-color-focus: var(--mts-input-focus-color) !important;
+    --toolbar-field-border-color: transparent !important;
+    --toolbar-field-focus-border-color: var(--mts-accent-color) !important;
+    --search-bar-background: var(--mts-input-background-color) !important;
+    --search-bar-focus-background: var(--mts-input-focus-color) !important;
+    --search-bar-border-color: transparent !important;
+    --background-color-box-info: var(--mts-region-background-color) !important;
+    --border-color-box-info: transparent !important;
+
+    /* Toolkit in-content tokens (Settings, Add-ons) */
+    --background-color-canvas: var(--mts-base-background-color) !important;
+    --background-color-box: var(--mts-region-background-color) !important;
+    --background-color-list-item-hover: var(--mts-item-hover-background-color) !important;
+    --in-content-page-background: var(--mts-base-background-color) !important;
+    --in-content-box-background: var(--mts-region-background-color) !important;
+    --in-content-box-border-color: transparent !important;
+    --in-content-button-background: var(--mts-item-selected-background-color) !important;
+    --in-content-button-background-hover: var(--mts-item-selected-background-color) !important;
+    --in-content-button-background-active: var(--mts-button-active-background-color) !important;
+    --in-content-primary-button-background: var(--mts-accent-color) !important;
+    --in-content-primary-button-background-hover: color-mix(in srgb, var(--mts-accent-color) 85%, white) !important;
+    --in-content-primary-button-background-active: color-mix(in srgb, var(--mts-accent-color) 80%, black) !important;
+    --in-content-focus-outline-color: var(--mts-accent-color) !important;
+    --color-accent-primary: var(--mts-accent-color) !important;
+    --color-accent-primary-hover: color-mix(in srgb, var(--mts-accent-color) 85%, white) !important;
+    --color-accent-primary-active: color-mix(in srgb, var(--mts-accent-color) 80%, black) !important;
+    --color-accent-primary-selected: var(--mts-accent-color) !important;
+    --color-accent-primary-selected-unfocused: var(--mts-item-selected-background-color) !important;
+    --border-color: var(--mts-border-color) !important;
+    --border-color-deemphasized: var(--mts-border-color) !important;
+    --border-color-interactive: transparent !important;
+    --border-radius-small: var(--mts-button-radius) !important;
+    --border-radius-medium: var(--mts-button-radius) !important;
+    --border-radius-large: var(--mts-region-radius) !important;
+    --input-border-color: transparent !important;
+    --input-background-color: var(--mts-input-background-color) !important;
+    --panel-background-color: var(--mts-popup-background-color) !important;
+    --panel-border-color: transparent !important;
+    --panel-border-radius: var(--mts-button-radius) !important;
+    --card-box-shadow: none !important;
+
+    /* Tables (Troubleshooting Information and similar pages) */
+    --table-background-color: var(--mts-region-background-color) !important;
+    --table-border-color: transparent !important;
+    --table-header-background-color: var(--mts-item-hover-background-color) !important;
+    --table-header-text-color: inherit !important;
+    --table-row-background-color: transparent !important;
+    --table-row-background-color-alternate: var(--mts-item-hover-background-color) !important;
+
+    accent-color: var(--mts-accent-color) !important;
   }
 
+  /* Hover outline: the same accent ring as the main window */
+  button:not([disabled]):hover,
+  .button:enabled:hover,
+  select:not([size], [multiple]):hover,
+  menulist:not([disabled]):hover,
+  moz-button:hover::part(button),
+  #categories > .category:hover,
+  richlistbox richlistitem:hover,
+  menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled="true"]),
+  tab:hover,
+  .card:hover,
+  .appearance-options radio:hover {
+    outline: var(--mts-hover-outline) !important;
+    outline-offset: -1px !important;
+  }
+
+  /* Tables: no cell grid, just a soft row divider */
+  table {
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-radius: var(--mts-button-radius) !important;
+    overflow: clip !important;
+  }
+
+  th,
+  td {
+    border: 0 !important;
+    border-block-end: 1px solid var(--mts-border-color) !important;
+    padding: 0.4rem 0.75rem !important;
+  }
+
+  tr:last-child > :is(th, td) {
+    border-block-end: 0 !important;
+  }
+
+  th {
+    font-weight: 600 !important;
+  }
+
+  .action-box {
+    background-color: var(--mts-region-background-color) !important;
+    border: 0 !important;
+    border-radius: var(--mts-region-radius) !important;
+    padding: 1.25rem !important;
+  }
+
+  /* Section headings sit inside their box, not on its edge.
+     A positioned legend stops being the fieldset's "rendered legend"
+     and so no longer straddles the border. Positioning (rather than
+     floating) keeps it out of the flow of everything after it. */
+  fieldset {
+    position: relative !important;
+    padding: 1.25rem 1.5rem !important;
+  }
+
+  fieldset:has(> legend) {
+    padding-block-start: 3.4rem !important;
+  }
+
+  fieldset > legend {
+    position: absolute !important;
+    inset-block-start: 1.25rem !important;
+    inset-inline: 1.5rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* A legend used as a plain sub-heading (not a fieldset's own) */
+  :not(fieldset) > legend {
+    position: static !important;
+    display: block !important;
+    margin: 1rem 0 0.25rem !important;
+    padding: 0 !important;
+  }
+
+  :root,
   html,
   body {
-    background-color: var(--mts-page-background-color) !important;
-  }
-}
-
-@-moz-document
-  url-prefix("about:preferences"),
-  url-prefix("about:addons") {
-
-  .sticky-container {
-    background-color: var(--mts-page-background-color) !important;
+    background-color: var(--mts-base-background-color) !important;
   }
 
+  /* Pills everywhere */
+  button,
+  .button,
+  select:not([size], [multiple]),
+  menulist,
+  moz-button::part(button) {
+    border-radius: var(--mts-button-radius) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  input:is([type="text"], [type="email"], [type="tel"], [type="password"], [type="url"], [type="search"], [type="number"], :not([type])),
+  textarea,
+  search-bar,
+  moz-input-search,
+  moz-input-text {
+    background-color: var(--mts-input-background-color) !important;
+    border-color: transparent !important;
+    border-radius: var(--mts-input-radius) !important;
+    box-shadow: none !important;
+    transition: background-color var(--mts-transition) !important;
+  }
+
+  input:is([type="text"], [type="email"], [type="tel"], [type="password"], [type="url"], [type="search"], [type="number"], :not([type])):is(:hover, :focus),
+  textarea:is(:hover, :focus),
+  search-bar:is(:hover, :focus-within) {
+    background-color: var(--mts-input-focus-color) !important;
+    border-color: transparent !important;
+    outline: none !important;
+  }
+
+  /* Grouped settings become floating regions */
+  fieldset,
+  groupbox,
+  .card,
+  moz-card,
+  .info-box-container,
+  .sync-panel,
+  section.sync-panel {
+    background-color: var(--mts-region-background-color) !important;
+    border: 0 !important;
+    border-radius: var(--mts-region-radius) !important;
+    box-shadow: none !important;
+  }
+
+  legend {
+    background-color: transparent !important;
+  }
+
+  richlistbox {
+    background-color: var(--mts-input-background-color) !important;
+    border: 0 !important;
+    border-radius: var(--mts-input-radius) !important;
+  }
+
+  richlistbox richlistitem {
+    border-radius: var(--mts-button-radius) !important;
+  }
+
+  richlistbox richlistitem[selected],
+  richlistbox:focus richlistitem[selected] {
+    background-color: var(--mts-item-selected-background-color) !important;
+    color: inherit !important;
+  }
+
+  tree {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  tree > treechildren::-moz-tree-row(hover) {
+    background-color: var(--mts-item-hover-background-color) !important;
+  }
+
+  tree > treechildren::-moz-tree-row(selected),
+  tree > treechildren::-moz-tree-row(selected, focus) {
+    background-color: var(--mts-item-selected-background-color) !important;
+    border-color: transparent !important;
+  }
+
+  tree > treechildren::-moz-tree-cell-text(selected),
+  tree > treechildren::-moz-tree-cell-text(selected, focus) {
+    color: inherit !important;
+  }
+
+  treecol,
+  treecolpicker,
+  .tree-columnpicker-button {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  /* Sidebar category lists (Settings, Add-ons) */
+  #categories {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  #categories > .category {
+    border-radius: var(--mts-item-radius) !important;
+    border-color: transparent !important;
+    margin-inline: 0.5rem !important;
+    transition: background-color var(--mts-transition) !important;
+  }
+
+  #categories > .category:hover {
+    background-color: var(--mts-item-hover-background-color) !important;
+  }
+
+  #categories > .category[selected],
+  #categories > .category.selected,
+  #categories > .category[selected]:not(:hover) {
+    background-color: var(--mts-item-selected-background-color) !important;
+    color: inherit !important;
+  }
+
+  .sticky-container,
   .main-search,
   .main-heading {
     background: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  menupopup,
+  panel {
+    --panel-background: var(--mts-popup-background-color) !important;
+    --panel-background-color: var(--mts-popup-background-color) !important;
+    --panel-border-color: transparent !important;
+    --panel-border-radius: var(--mts-button-radius) !important;
+  }
+
+  menupopup > menu,
+  menupopup > menuitem {
+    border-radius: var(--mts-button-radius) !important;
+    margin-inline: 0.25rem !important;
+  }
+
+  menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled="true"]) {
+    background-color: var(--mts-item-hover-background-color) !important;
+    color: inherit !important;
+  }
+
+  tab {
+    border-radius: var(--mts-button-radius) !important;
+    border-block-end: 0 !important;
+  }
+
+  tabs {
+    border-block-end: 0 !important;
+  }
+
+  hr,
+  separator.groove {
+    border-color: var(--mts-border-color) !important;
   }
 }
 
-/* Scrollbars: hidden until hover, everywhere */
+/* =================================================================
+   Address Book
+   ================================================================= */
+
+@-moz-document url-prefix("about:addressbook") {
+
+  #booksPane,
+  #booksPaneHeaderBar,
+  #books,
+  #cardCount,
+  #cardsPaneHeader,
+  #cards,
+  .tree-view-scrollable-container {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  #cardsPane,
+  #detailsPane {
+    background-color: var(--mts-region-background-color) !important;
+    border-radius: var(--mts-region-radius) !important;
+    margin: 0 var(--mts-region-spacing) !important;
+    overflow: clip !important;
+    box-shadow: none !important;
+  }
+
+  body.is-editing #detailsPane {
+    background-color: var(--mts-region-background-color) !important;
+    box-shadow: none !important;
+  }
+
+  #cardsPane {
+    padding-inline: 0.5rem !important;
+  }
+
+  #detailsPane {
+    padding: var(--mts-region-gutter) !important;
+  }
+
+  #cards[rows="ab-card-row"] table {
+    border-collapse: separate !important;
+    border-spacing: 0 2px !important;
+  }
+
+  #cards tbody tr,
+  #cards tbody tr > td,
+  #cards .card-container {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #cards tbody tr:hover > td {
+    background-color: var(--mts-item-hover-background-color) !important;
+  }
+
+  #cards tbody tr.selected > td {
+    background-color: var(--mts-item-selected-background-color) !important;
+    color: inherit !important;
+  }
+
+  #cards tbody tr > td:first-child {
+    border-start-start-radius: var(--mts-item-radius) !important;
+    border-end-start-radius: var(--mts-item-radius) !important;
+  }
+
+  #cards tbody tr > td:last-child {
+    border-start-end-radius: var(--mts-item-radius) !important;
+    border-end-end-radius: var(--mts-item-radius) !important;
+  }
+
+  th[is="tree-view-table-header-cell"] {
+    background-color: transparent !important;
+    border-color: transparent !important;
+  }
+
+  #books li > div {
+    border-radius: var(--mts-item-radius) !important;
+    margin-inline-end: 0.5rem !important;
+  }
+
+  #detailsBody section {
+    background-color: var(--mts-card-background-color) !important;
+    border: 0 !important;
+    border-radius: var(--mts-message-body-radius) !important;
+  }
+
+  #detailsFooter {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  .contact-photo,
+  #photoButton,
+  #photoOverlay {
+    border-radius: 50% !important;
+  }
+
+  .contact-photo {
+    background-color: var(--mts-input-background-color) !important;
+  }
+
+  #photoDropTarget {
+    background-color: var(--mts-input-background-color) !important;
+    border-radius: var(--mts-region-radius) !important;
+  }
+
+  #sharedSplitter,
+  #booksSplitter {
+    background-color: transparent !important;
+    border-color: transparent !important;
+  }
+}
+
+/* =================================================================
+   Settings
+   ================================================================= */
+
+@-moz-document url-prefix("about:preferences") {
+
+  #pref-category-box {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  #preferencesContainer,
+  .main-content,
+  .paneDeckContainer,
+  #paneDeck {
+    background-color: transparent !important;
+  }
+
+  .main-content {
+    padding-inline-end: var(--mts-region-gutter) !important;
+  }
+
+  fieldset {
+    margin-block-end: 1rem !important;
+  }
+
+  .subcategory:not([hidden]) ~ .subcategory {
+    border-block-start: 0 !important;
+  }
+
+  #telemetry-container,
+  .privacy-detailedoption {
+    background-color: var(--mts-region-background-color) !important;
+    border-color: transparent !important;
+    border-radius: var(--mts-button-radius) !important;
+  }
+
+  .appearance-options {
+    gap: 1rem !important;
+  }
+
+  .appearance-options radio {
+    background-color: var(--mts-region-background-color) !important;
+    border-color: transparent !important;
+    border-radius: var(--mts-button-radius) !important;
+    padding: 0.75rem 1rem 0.75rem 0.75rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .appearance-options radio:hover {
+    background-color: var(--mts-item-hover-background-color) !important;
+  }
+
+  .appearance-options radio[selected] {
+    outline: 2px solid var(--mts-accent-color) !important;
+    outline-offset: -2px !important;
+  }
+
+  /* Export to mobile: the outer groupbox needs the same inset as a fieldset */
+  #qrExportContent {
+    padding: 1.25rem 1.5rem !important;
+  }
+
+  .qr-panel,
+  .qr-subpanel {
+    background-color: var(--mts-region-background-color) !important;
+    border-color: transparent !important;
+    border-radius: var(--mts-button-radius) !important;
+  }
+
+  .qr-panel {
+    padding: 1.5rem 2rem !important;
+  }
+
+  .qr-subpanel {
+    background-color: var(--mts-card-background-color) !important;
+    padding: 1rem 1.25rem !important;
+  }
+
+  .sidebar-footer-link {
+    border-radius: var(--mts-item-radius) !important;
+  }
+}
+
+/* =================================================================
+   Account Settings
+   ================================================================= */
+
+@-moz-document
+  url-prefix("about:accountsettings"),
+  url-prefix("chrome://messenger/content/am-") {
+
+  #accountTreeBox,
+  #accountTreeHeaderBar,
+  #accounttree,
+  #contentFrame,
+  #containerBox {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  #accounttree li > div {
+    border-radius: var(--mts-item-radius) !important;
+    margin-inline-end: 0.5rem !important;
+  }
+
+  #contentFrame {
+    background-color: var(--mts-region-background-color) !important;
+    border-radius: var(--mts-region-radius) !important;
+    margin: 0 var(--mts-region-spacing) var(--mts-region-spacing) 0 !important;
+  }
+
+  /* am-* pages render inside #contentFrame, which is already a region */
+  :root,
+  html,
+  body,
+  #containerBox {
+    background-color: transparent !important;
+  }
+
+  fieldset {
+    background-color: var(--mts-card-background-color) !important;
+    border-radius: var(--mts-message-body-radius) !important;
+    padding: 1rem 1.25rem !important;
+  }
+
+  .sidebar-footer-link {
+    border-radius: var(--mts-item-radius) !important;
+  }
+}
+
+/* The Account Settings shell itself keeps the base colour */
+@-moz-document url-prefix("about:accountsettings") {
+  :root,
+  html,
+  body {
+    background-color: var(--mts-base-background-color) !important;
+  }
+}
+
+/* =================================================================
+   Add-ons and Themes
+   ================================================================= */
+
+@-moz-document url-prefix("about:addons") {
+
+  #sidebar,
+  #main,
+  #page-header,
+  .sticky-container {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  .addon.card,
+  .card {
+    background-color: var(--mts-region-background-color) !important;
+    border: 0 !important;
+    border-radius: var(--mts-region-radius) !important;
+    box-shadow: none !important;
+  }
+
+  .addon.card:hover {
+    box-shadow: none !important;
+    background-color: var(--mts-item-hover-background-color) !important;
+  }
+
+  .card-heading-image {
+    border-radius: var(--mts-region-radius) var(--mts-region-radius) 0 0 !important;
+  }
+
+  .addon-badge,
+  .category-badge {
+    border-radius: var(--mts-pill-radius) !important;
+  }
+}
+
+/* =================================================================
+   Multi-message summary (several messages selected)
+   ================================================================= */
+
+@-moz-document url-prefix("chrome://messenger/content/multimessageview.xhtml") {
+
+  :root,
+  html,
+  body {
+    background-color: transparent !important;
+  }
+
+  #headingWrapper {
+    background-color: transparent !important;
+    border-block-end: 0 !important;
+  }
+
+  #messageList > li {
+    border-block-end-color: var(--mts-border-color) !important;
+    border-radius: var(--mts-button-radius) !important;
+  }
+
+  .tag {
+    border-radius: var(--mts-pill-radius) !important;
+  }
+
+  .toolbarbutton-1,
+  .message-header-view-button {
+    border-radius: var(--mts-button-radius) !important;
+    border-color: transparent !important;
+  }
+}
+
+/* =================================================================
+   Scrollbars: hidden until hover, everywhere
+   ================================================================= */
+
 html,
 body {
-  scrollbar-width: thick !important;
+  scrollbar-width: thin !important;
   scrollbar-color: transparent transparent !important;
-  transition: scrollbar-color 0.2s ease !important;
+  transition: scrollbar-color var(--mts-transition) !important;
 }
 
 html:hover,

@@ -1,6 +1,28 @@
 # Macshadey Thunderbird Theme
 
-Stylesheets for the Macshadey Thunderbird theme.
+Stylesheets for the Macshadey Thunderbird theme: a flat, rounded look with
+floating panes, pill-shaped buttons, and a single orange accent. Written
+against Thunderbird 161; older releases may be missing some of the styled
+elements.
+
+## What it covers
+
+- Main window: unified toolbar, tabs, spaces toolbar, status bar
+- Mail: folder pane, thread pane (card and table views), quick filter bar,
+  message header, attachments, multi-message summary
+- Calendar, Tasks, and the Today pane, including the mini month
+- Chat
+- Compose window
+- Address Book, Settings, Account Settings, and Add-ons tabs
+- Account Central and the account setup hub
+- Context menus, the app menu, popups, tooltips, and dialogs
+
+## Customising
+
+Both files start with a block of `--mts-*` variables (colours and radii).
+Change those to retheme; the rest of each file reads from them. The two
+blocks must be kept in sync because Thunderbird loads some of its pages in
+content browsers that cannot see variables from `userChrome.css`.
 
 ## Screenshots
 
